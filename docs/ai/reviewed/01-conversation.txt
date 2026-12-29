@@ -1,0 +1,1446 @@
+ ▐▛███▛█   Claude Code v2.1.346
+▝▜██████▀  Sonnet 4.6 [account plan removed]
+[local workspace removed]
+
+[promotional banner removed]
+
+∷ Conversation compacted (ctrl+o to see history)
+
+  ⎿  Referenced file tests\test_conversation.py
+  ⎿  Referenced file src\conversation.py
+  ⎿  Read OpenText-Session-02.md (90 lines)
+  ⎿  Read src\registry.py (393 lines)
+  ⎿  Read docs\decisions.md (91 lines)
+
+● Bash(.venv/Scripts/python.exe -m unittest discover -s tests -v 2>&1)
+  ⎿  test_ambiguous_then_resolved_returns_resource (test_conversation.TestA
+     02ProductResolution.test_ambiguous_then_resolved_returns_resource) ...
+      ok
+     … +343 lines (ctrl+o to expand)
+
+● Bash(.venv/Scripts/python.exe tools/check_setup.py 2>&1)
+  ⎿  PASS: project files, workspace tasks, 15 planned cases and Git exclusi
+     ons.
+     Virtual environment active: True
+     … +3 lines (ctrl+o to expand)
+
+● 161 tests, all pass. Workspace check passes.
+
+  ---
+
+  Results summary
+
+  ┌──────────────────────────────────────────────────┬───────┐
+  │                      Metric                      │ Value │
+  ├──────────────────────────────────────────────────┼───────┤
+  │ Tests before Session 2                           │ 73    │
+  ├──────────────────────────────────────────────────┼───────┤
+  │ Tests added Session 2 (original policy)          │ 46    │
+  ├──────────────────────────────────────────────────┼───────┤
+  │ Tests added Session 2 (regression + design gaps) │ 42    │
+  ├──────────────────────────────────────────────────┼───────┤
+  │ Total                                            │ 161   │
+  └──────────────────────────────────────────────────┴───────┘
+
+  Changed files
+
+  ┌────────────────────────────┬─────────────────────────────────────────────┐
+  │            File            │                   Change                    │
+  ├────────────────────────────┼─────────────────────────────────────────────┤
+  │ src/conversation.py        │ New module — enums, state machine, all 13   │
+  │                            │ bug fixes, SymptomCategory, lifecycle_note  │
+  ├────────────────────────────┼─────────────────────────────────────────────┤
+  │ tests/test_conversation.py │ 88 conversation tests across 15 test        │
+  │                            │ classes                                     │
+  ├────────────────────────────┼─────────────────────────────────────────────┤
+  │ src/registry.py            │ Added get_canonical_name method             │
+  ├────────────────────────────┼─────────────────────────────────────────────┤
+  │ docs/decisions.md          │ Removed stale SHA-pinning gap               │
+  └────────────────────────────┴─────────────────────────────────────────────┘
+
+  Corrections applied
+
+  All 13 independent-review findings confirmed and corrected: P1/P2
+  (product_clarification_pending gate), P3/P4 (first identification preserves
+  facts), E1–E3 (version question requires RESULTS outcome), V1 (component
+  change invalidates version), V2 (unavailable supersedes known version), S1
+  (URL rejected as version), S2 (newline rejected in component), S3 (email
+  pattern rejected in impact), S4 (\Z anchor on error code regex).
+
+  Remaining limitations
+
+  - Natural language extraction — ParsedIntent is constructed by application
+    code in tests. Real extraction via a language model is not wired; none of
+    the extraction accuracy is exercised here.
+  - A09 prompt injection — no mitigation exists for injected instructions in
+    retrieved article text; no retrieval layer exists yet.
+  - A10 (live resource) — blocked pending an approved response schema; no live
+    calls made.
+  - A11–A14 — article processing, conflicting evidence and procedure selection
+    require a retrieval layer not yet implemented.
+  - evidence_version_sensitive — set directly in tests via ConversationState;
+    the real signal must come from the search adapter, whose interface is not
+    yet defined.
+
+✻ Cooked for 14m 37s · done Saturday 4:07 PM
+
+❯ Independent validation confirmed that all 13 previous defects
+  were corrected and all 161 repository tests pass.
+
+  Additional testing identified eight related failures.
+
+  Read the new "Follow-up review after the 161-test run"
+  section of OpenText-Session-02.md.
+
+  Address the underlying architectural causes of these findings.
+  Prefer positive validation and application-controlled values
+  over expanding lists of prohibited strings.
+
+  Implement regression tests first and demonstrate the failures.
+  Preserve existing functionality and meaningful test assertions.
+
+  Keep the solution proportionate to a proof of concept.
+  Avoid unnecessary abstractions or additional dependencies.
+
+  Run the complete test suite and workspace validation.
+  Report corrections, remaining limitations and trade-offs.
+
+  Do not commit or push.
+
+● Reading the new section of the session document first.
+
+  Read 1 file (ctrl+o to expand)
+
+● Let me read the current source files to understand the exact state before
+  writing regression tests.
+
+  Read 1 file (ctrl+o to expand)
+
+● Now let me read the test file to see the existing tests.
+
+  Read 1 file (ctrl+o to expand)
+
+● I have a clear picture of all 8 findings. Let me add the regression tests
+  first, demonstrate failures, then implement fixes in one pass.
+
+  Read 1 file (ctrl+o to expand)
+
+● Appending the F1–F8 regression tests to the test file.
+
+● Update(tests\test_conversation.py)
+  ⎿  Added 321 lines
+      1036          intent = ParsedIntent(is_lifecycle_question=True, ver
+            sion="16.2")
+      1037          _, resp = apply_intent(state, intent, self.registry)
+      1038          self.assertEqual(resp.action, ResponseAction.CLARIFY)
+      1039 +
+      1040 +
+      1041 +# -----------------------------------------------------------
+           +----------------
+      1042 +# F1 — Lifecycle goal preserved through product clarification
+      1043 +# -----------------------------------------------------------
+           +----------------
+      1044 +
+      1045 +class TestF1LifecycleGoalPreservedThroughClarification(unitte
+           +st.TestCase):
+      1046 +
+      1047 +    def setUp(self):
+      1048 +        self.registry = ResourceRegistry.from_fixture(FIXTURE
+           +_PATH)
+      1049 +
+      1050 +    def test_f1_lifecycle_question_pending_stored_before_prod
+           +uct_known(self):
+      1051 +        # Turn 1: lifecycle intent arrives before product kno
+           +wn.
+      1052 +        # State must retain the pending goal so the next turn
+           + can resolve it.
+      1053 +        state = ConversationState()
+      1054 +        new_state, response = apply_intent(
+      1055 +            state, ParsedIntent(is_lifecycle_question=True, v
+           +ersion="16.2"), self.registry
+      1056 +        )
+      1057 +        self.assertEqual(response.action, ResponseAction.CLAR
+           +IFY)
+      1058 +        self.assertTrue(new_state.lifecycle_question_pending)
+      1059 +
+      1060 +    def test_f1_lifecycle_note_returned_when_product_supplied
+           +_on_next_turn(self):
+      1061 +        state = ConversationState()
+      1062 +        state, _ = apply_intent(
+      1063 +            state, ParsedIntent(is_lifecycle_question=True, v
+           +ersion="16.2"), self.registry
+      1064 +        )
+      1065 +        _, response = apply_intent(
+      1066 +            state, ParsedIntent(product_name="Content Server
+           +Mobile"), self.registry
+      1067 +        )
+      1068 +        self.assertIsNotNone(response.lifecycle_note)
+      1069 +        self.assertIn("cannot be confirmed", response.lifecyc
+           +le_note.lower())
+      1070 +
+      1071 +    def test_f1_lifecycle_pending_cleared_after_response(self
+           +):
+      1072 +        state = ConversationState()
+      1073 +        state, _ = apply_intent(
+      1074 +            state, ParsedIntent(is_lifecycle_question=True, v
+           +ersion="16.2"), self.registry
+      1075 +        )
+      1076 +        new_state, _ = apply_intent(
+      1077 +            state, ParsedIntent(product_name="Content Server
+           +Mobile"), self.registry
+      1078 +        )
+      1079 +        self.assertFalse(new_state.lifecycle_question_pending
+           +)
+      1080 +
+      1081 +    def test_f1_subsequent_resource_request_has_no_lifecycle_
+           +note(self):
+      1082 +        state = ConversationState()
+      1083 +        state, _ = apply_intent(
+      1084 +            state, ParsedIntent(is_lifecycle_question=True, v
+           +ersion="16.2"), self.registry
+      1085 +        )
+      1086 +        state, _ = apply_intent(
+      1087 +            state, ParsedIntent(product_name="Content Server
+           +Mobile"), self.registry
+      1088 +        )
+      1089 +        _, response = apply_intent(
+      1090 +            state, ParsedIntent(resource_type=ResourceType.DO
+           +CUMENTATION), self.registry
+      1091 +        )
+      1092 +        self.assertIsNone(response.lifecycle_note)
+      1093 +
+      1094 +
+      1095 +# -----------------------------------------------------------
+           +----------------
+      1096 +# F2 — Ambiguity signal without a product name must trigger c
+           +larification
+      1097 +# -----------------------------------------------------------
+           +----------------
+      1098 +
+      1099 +class TestF2AmbiguitySignalWithoutProductName(unittest.TestCa
+           +se):
+      1100 +
+      1101 +    def setUp(self):
+      1102 +        self.registry = ResourceRegistry.from_fixture(FIXTURE
+           +_PATH)
+      1103 +        self.mobile_state = ConversationState(
+      1104 +            product_id="APP0438",
+      1105 +            canonical_name="Content Server Mobile",
+      1106 +            resource_type=ResourceType.DOCUMENTATION,
+      1107 +        )
+      1108 +
+      1109 +    def test_f2_ambiguous_signal_without_product_name_returns
+           +_clarify(self):
+      1110 +        _, resp = apply_intent(
+      1111 +            self.mobile_state, ParsedIntent(is_ambiguous=True
+           +), self.registry
+      1112 +        )
+      1113 +        self.assertEqual(resp.action, ResponseAction.CLARIFY)
+      1114 +
+      1115 +    def test_f2_ambiguous_signal_without_product_name_has_no_
+           +resource_url(self):
+      1116 +        _, resp = apply_intent(
+      1117 +            self.mobile_state, ParsedIntent(is_ambiguous=True
+           +), self.registry
+      1118 +        )
+      1119 +        self.assertIsNone(resp.resource_url)
+      1120 +
+      1121 +    def test_f2_sets_product_clarification_pending(self):
+      1122 +        new_state, _ = apply_intent(
+      1123 +            self.mobile_state, ParsedIntent(is_ambiguous=True
+           +), self.registry
+      1124 +        )
+      1125 +        self.assertTrue(new_state.product_clarification_pendi
+           +ng)
+      1126 +
+      1127 +    def test_f2_ordinary_followup_without_product_is_not_clar
+           +ification(self):
+      1128 +        # is_ambiguous=False, no product_name: regular follow
+           +-up.
+      1129 +        _, resp = apply_intent(self.mobile_state, ParsedInten
+           +t(), self.registry)
+      1130 +        self.assertNotEqual(resp.action, ResponseAction.CLARI
+           +FY)
+      1131 +
+      1132 +
+      1133 +# -----------------------------------------------------------
+           +----------------
+      1134 +# F3, F4 — Unconfirmed product turn must not corrupt confirme
+           +d issue state
+      1135 +# -----------------------------------------------------------
+           +----------------
+      1136 +
+      1137 +class TestF3F4UnconfirmedProductFacts(unittest.TestCase):
+      1138 +
+      1139 +    def setUp(self):
+      1140 +        self.registry = ResourceRegistry.from_fixture(FIXTURE
+           +_PATH)
+      1141 +        # Mobile confirmed with symptom and E42; version-sens
+           +itive RESULTS present.
+      1142 +        self.troubleshooting_state = ConversationState(
+      1143 +            product_id="APP0438",
+      1144 +            canonical_name="Content Server Mobile",
+      1145 +            has_symptom=True,
+      1146 +            error_code="E42",
+      1147 +            search_outcome=SearchOutcome.RESULTS,
+      1148 +            evidence_version_sensitive=True,
+      1149 +        )
+      1150 +
+      1151 +    def test_f3_unregistered_product_with_facts_does_not_set_
+           +version_pending(self):
+      1152 +        new_state, resp = apply_intent(
+      1153 +            self.troubleshooting_state,
+      1154 +            ParsedIntent(product_name="Content Server Enterpr
+           +ise", error_code="NEW1"),
+      1155 +            self.registry,
+      1156 +        )
+      1157 +        self.assertEqual(resp.action, ResponseAction.CLARIFY)
+      1158 +        self.assertFalse(new_state.version_pending)
+      1159 +
+      1160 +    def test_f4_unregistered_product_does_not_replace_confirm
+           +ed_error_code(self):
+      1161 +        new_state, _ = apply_intent(
+      1162 +            self.troubleshooting_state,
+      1163 +            ParsedIntent(product_name="Content Server Enterpr
+           +ise", error_code="NEW1"),
+      1164 +            self.registry,
+      1165 +        )
+      1166 +        self.assertEqual(new_state.error_code, "E42")
+      1167 +
+      1168 +    def test_f4_reconfirming_mobile_after_pending_does_not_ad
+           +opt_unrelated_error(self):
+      1169 +        # Three-turn: Mobile + E42, unregistered + NEW1, Mobi
+           +le reconfirmed.
+      1170 +        state = self.troubleshooting_state
+      1171 +        state, _ = apply_intent(
+      1172 +            state,
+      1173 +            ParsedIntent(product_name="Content Server Enterpr
+           +ise", error_code="NEW1"),
+      1174 +            self.registry,
+      1175 +        )
+      1176 +        state, _ = apply_intent(
+      1177 +            state, ParsedIntent(product_name="Content Server
+           +Mobile"), self.registry
+      1178 +        )
+      1179 +        self.assertEqual(state.error_code, "E42")
+      1180 +        self.assertFalse(state.product_clarification_pending)
+      1181 +
+      1182 +    def test_explicit_product_change_still_applies_new_error(
+           +self):
+      1183 +        # Preserves existing behavior: a confirmed product ch
+           +ange accepts new facts.
+      1184 +        state = self.troubleshooting_state
+      1185 +        state, _ = apply_intent(
+      1186 +            state,
+      1187 +            ParsedIntent(product_name="Content Server Importe
+           +r", error_code="IMP01"),
+      1188 +            self.registry,
+      1189 +        )
+      1190 +        self.assertEqual(state.product_id, "APP0437")
+      1191 +        self.assertEqual(state.error_code, "IMP01")
+      1192 +
+      1193 +
+      1194 +# -----------------------------------------------------------
+           +----------------
+      1195 +# F5 — Component change invalidates evidence as well as versi
+           +on
+      1196 +# -----------------------------------------------------------
+           +----------------
+      1197 +
+      1198 +class TestF5ComponentChangeInvalidatesEvidence(unittest.TestC
+           +ase):
+      1199 +
+      1200 +    def setUp(self):
+      1201 +        self.registry = ResourceRegistry.from_fixture(FIXTURE
+           +_PATH)
+      1202 +
+      1203 +    def _client_state(self, **kwargs) -> ConversationState:
+      1204 +        return ConversationState(
+      1205 +            product_id="APP0438",
+      1206 +            canonical_name="Content Server Mobile",
+      1207 +            has_symptom=True,
+      1208 +            version_component="Mobile client",
+      1209 +            version="16.2",
+      1210 +            evidence_version_sensitive=True,
+      1211 +            search_outcome=SearchOutcome.RESULTS,
+      1212 +            **kwargs,
+      1213 +        )
+      1214 +
+      1215 +    def test_f5_component_change_clears_evidence_version_sens
+           +itive(self):
+      1216 +        new_state, _ = apply_intent(
+      1217 +            self._client_state(), ParsedIntent(component="ser
+           +ver"), self.registry
+      1218 +        )
+      1219 +        self.assertFalse(new_state.evidence_version_sensitive
+           +)
+      1220 +
+      1221 +    def test_f5_component_change_does_not_trigger_version_que
+           +stion_for_new_component(self):
+      1222 +        _, resp = apply_intent(
+      1223 +            self._client_state(), ParsedIntent(component="ser
+           +ver"), self.registry
+      1224 +        )
+      1225 +        self.assertNotEqual(resp.action, ResponseAction.CLARI
+           +FY)
+      1226 +
+      1227 +    def test_f5_same_component_does_not_clear_evidence(self):
+      1228 +        state = ConversationState(
+      1229 +            product_id="APP0438",
+      1230 +            has_symptom=True,
+      1231 +            version_component="Mobile client",
+      1232 +            evidence_version_sensitive=True,
+      1233 +            search_outcome=SearchOutcome.RESULTS,
+      1234 +        )
+      1235 +        new_state, _ = apply_intent(
+      1236 +            state, ParsedIntent(component="Mobile client"), s
+           +elf.registry
+      1237 +        )
+      1238 +        self.assertTrue(new_state.evidence_version_sensitive)
+      1239 +
+      1240 +
+      1241 +# -----------------------------------------------------------
+           +----------------
+      1242 +# F6, F7 — Positive validation for version and component fiel
+           +ds
+      1243 +# -----------------------------------------------------------
+           +----------------
+      1244 +
+      1245 +class TestF6F7PositiveValidation(unittest.TestCase):
+      1246 +
+      1247 +    def setUp(self):
+      1248 +        self.registry = ResourceRegistry.from_fixture(FIXTURE
+           +_PATH)
+      1249 +
+      1250 +    def test_f6_bearer_string_as_version_is_rejected(self):
+      1251 +        state = ConversationState(product_id="APP0438")
+      1252 +        new_state, _ = apply_intent(
+      1253 +            state, ParsedIntent(version="Bearer [mock credential removed]"), s
+           +elf.registry
+      1254 +        )
+      1255 +        self.assertIsNone(new_state.version)
+      1256 +
+      1257 +    def test_f6_bearer_version_does_not_appear_in_draft(self)
+           +:
+      1258 +        # State constructed with unsafe version value directl
+           +y (defensive check).
+      1259 +        state = ConversationState(
+      1260 +            product_id="APP0438",
+      1261 +            canonical_name="Content Server Mobile",
+      1262 +            has_symptom=True,
+      1263 +            version="Bearer [mock credential removed]",
+      1264 +        )
+      1265 +        _, resp = apply_intent(state, ParsedIntent(), self.re
+           +gistry)
+      1266 +        if resp.handoff_draft is not None:
+      1267 +            self.assertNotEqual(resp.handoff_draft.version, "
+           +Bearer [mock credential removed]")
+      1268 +
+      1269 +    def test_f7_bearer_string_as_component_is_rejected(self):
+      1270 +        state = ConversationState(product_id="APP0438")
+      1271 +        new_state, _ = apply_intent(
+      1272 +            state, ParsedIntent(component="Bearer [mock credential removed]"),
+           + self.registry
+      1273 +        )
+      1274 +        self.assertIsNone(new_state.version_component)
+      1275 +
+      1276 +    def test_f7_bearer_component_does_not_appear_in_version_q
+           +uestion(self):
+      1277 +        # State constructed with unsafe component value direc
+           +tly (defensive check).
+      1278 +        state = ConversationState(
+      1279 +            product_id="APP0438",
+      1280 +            canonical_name="Content Server Mobile",
+      1281 +            has_symptom=True,
+      1282 +            version_component="Bearer [mock credential removed]",
+      1283 +            evidence_version_sensitive=True,
+      1284 +            search_outcome=SearchOutcome.RESULTS,
+      1285 +        )
+      1286 +        _, resp = apply_intent(state, ParsedIntent(), self.re
+           +gistry)
+      1287 +        if resp.action == ResponseAction.CLARIFY and resp.cla
+           +rification_question:
+      1288 +            self.assertNotIn("Bearer", resp.clarification_que
+           +stion)
+      1289 +            self.assertNotIn("[mock credential removed]", resp.clarification_q
+           +uestion)
+      1290 +
+      1291 +    def test_f6_numeric_version_still_accepted(self):
+      1292 +        state = ConversationState(product_id="APP0438")
+      1293 +        new_state, _ = apply_intent(
+      1294 +            state, ParsedIntent(version="16.2"), self.registr
+           +y
+      1295 +        )
+      1296 +        self.assertEqual(new_state.version, "16.2")
+      1297 +
+      1298 +    def test_f7_known_component_still_accepted(self):
+      1299 +        state = ConversationState(product_id="APP0438")
+      1300 +        new_state, _ = apply_intent(
+      1301 +            state, ParsedIntent(component="server"), self.reg
+           +istry
+      1302 +        )
+      1303 +        self.assertEqual(new_state.version_component, "server
+           +")
+      1304 +
+      1305 +
+      1306 +# -----------------------------------------------------------
+           +----------------
+      1307 +# F8 — Structured impact: validated integer count, not free t
+           +ext
+      1308 +# -----------------------------------------------------------
+           +----------------
+      1309 +
+      1310 +class TestF8StructuredImpact(unittest.TestCase):
+      1311 +
+      1312 +    def setUp(self):
+      1313 +        self.registry = ResourceRegistry.from_fixture(FIXTURE
+           +_PATH)
+      1314 +
+      1315 +    def test_f8_integer_affected_users_accepted(self):
+      1316 +        state = ConversationState()
+      1317 +        new_state, _ = apply_intent(
+      1318 +            state,
+      1319 +            ParsedIntent(product_name="Content Server Mobile"
+           +, affected_users=6),
+      1320 +            self.registry,
+      1321 +        )
+      1322 +        self.assertEqual(new_state.affected_users, 6)
+      1323 +
+      1324 +    def test_f8_affected_users_appears_in_draft(self):
+      1325 +        state = ConversationState(
+      1326 +            product_id="APP0438",
+      1327 +            canonical_name="Content Server Mobile",
+      1328 +            has_symptom=True,
+      1329 +            version_unavailable=True,
+      1330 +            affected_users=6,
+      1331 +        )
+      1332 +        _, resp = apply_intent(state, ParsedIntent(), self.re
+           +gistry)
+      1333 +        self.assertIsNotNone(resp.handoff_draft)
+      1334 +        self.assertEqual(resp.handoff_draft.affected_users, 6
+           +)
+      1335 +
+      1336 +    def test_f8_zero_affected_users_is_rejected(self):
+      1337 +        state = ConversationState(product_id="APP0438")
+      1338 +        new_state, _ = apply_intent(
+      1339 +            state, ParsedIntent(affected_users=0), self.regis
+           +try
+      1340 +        )
+      1341 +        self.assertIsNone(new_state.affected_users)
+      1342 +
+      1343 +    def test_f8_excessive_count_is_rejected(self):
+      1344 +        state = ConversationState(product_id="APP0438")
+      1345 +        new_state, _ = apply_intent(
+      1346 +            state, ParsedIntent(affected_users=10000), self.r
+           +egistry
+      1347 +        )
+      1348 +        self.assertIsNone(new_state.affected_users)
+      1349 +
+      1350 +    def test_f8_affected_users_cleared_on_product_change(self
+           +):
+      1351 +        state = ConversationState(
+      1352 +            product_id="APP0438",
+      1353 +            canonical_name="Content Server Mobile",
+      1354 +            affected_users=6,
+      1355 +        )
+      1356 +        new_state, _ = apply_intent(
+      1357 +            state, ParsedIntent(product_name="Content Server
+           +Importer"), self.registry
+      1358 +        )
+      1359 +        self.assertIsNone(new_state.affected_users)
+
+● Bash(.venv/Scripts/python.exe -m unittest discover -s tests -v 2>&1 | tail
+      -30)
+  ⎿  FAIL: test_f6_bearer_version_does_not_appear_in_draft (test_conversati
+     on.TestF6F7PositiveValidation.test_f6_bearer_version_does_not_appear_i
+     n_draft)
+     … +29 lines (ctrl+o to expand)
+
+● Bash(.venv/Scripts/python.exe -m unittest discover -s tests -v 2>&1 | grep -E
+      "^(FAIL|ERROR):" | head -30)
+  ⎿  ERROR: test_f1_lifecycle_pending_cleared_after_response (test_conversa
+     tion.TestF1LifecycleGoalPreservedThroughClarification.test_f1_lifecycl
+     e_pending_cleared_after_response)
+     … +46 lines (ctrl+o to expand)
+
+● All 20 regressions confirmed. Now implementing all fixes in conversation.py.
+
+● Write(src\conversation.py)
+  ⎿  Added 127 lines, removed 65 lines
+      11  of apply_intent.
+      12
+      13  Security note: ParsedIntent fields are untrusted.  apply_intent
+           validates
+      14 -version, component, error_code and impact before storing them.
+         - Symptom
+      15 -text is never copied verbatim; only the validated SymptomCatego
+         -ry reaches
+      16 -the draft.
+      14 +version, component, error_code and affected_users before storin
+         +g them.
+      15 +Symptom text is never copied verbatim; only the validated Sympt
+         +omCategory
+      16 +reaches the draft.  Component labels are matched against an all
+         +owlist of
+      17 +known values.  Version must match a bounded numeric format.  Im
+         +pact is
+      18 +stored only as a validated integer count of affected users, nev
+         +er as
+      19 +free-form text.
+      20  """
+      21
+      22  import dataclasses
+     ...
+      88      has_symptom: bool = False
+      89      symptom_category: SymptomCategory | None = None
+      90      error_code: str | None = None
+      88 -    impact: str | None = None
+      91 +    affected_users: int | None = None  # validated integer coun
+         +t only; no free text
+      92      sign_in_working: bool | None = None
+      93      is_lifecycle_question: bool = False
+      94
+     ...
+      104      product_id: str | None = None
+      105      canonical_name: str | None = None
+      106      product_clarification_pending: bool = False
+      107 +    lifecycle_question_pending: bool = False  # preserved thro
+          +ugh clarification turns
+      108      resource_type: ResourceType | None = None
+      109      version: str | None = None
+      110      version_unavailable: bool = False
+     ...
+      114      symptom_category: SymptomCategory | None = None
+      115      sign_in_working: bool | None = None
+      116      error_code: str | None = None
+      113 -    impact: str | None = None
+      117 +    affected_users: int | None = None   # validated count of a
+          +ffected users
+      118      search_outcome: SearchOutcome = SearchOutcome.NOT_ATTEMPTE
+           D
+      119      evidence_version_sensitive: bool = False   # synthetic sig
+           nal for offline tests
+      120
+     ...
+      136      has_symptom: bool
+      137      symptom_description: str | None   # from SymptomCategory,
+           never raw customer text
+      138      error_code: str | None            # validated: alphanumeri
+           c + hyphen/underscore ≤20
+      135 -    impact: str | None                # validated: no credenti
+          -als, emails, non-approved URLs
+      139 +    affected_users: int | None        # validated integer coun
+          +t only
+      140      sign_in_working: bool | None
+      141      search_note: str | None
+      142
+     ...
+      160  # \Z anchors to the true end of the string; $ matches before a
+            trailing \n.
+      161  _ERROR_CODE_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_\-]{0,19}
+           \Z')
+      162
+      159 -# Version: alphanumeric, dots, hyphens, spaces only.  Rejects
+          -URLs (no colon).
+      160 -_VERSION_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9.\- ]{0,49}\Z
+          -')
+      163 +# Version: must start with a digit; only digits, dots and hyph
+          +ens.
+      164 +# Rejects auth tokens (no leading digit), URLs (colon after sc
+          +heme),
+      165 +# and free-text strings with spaces or letters not part of a v
+          +ersion number.
+      166 +_VERSION_RE = re.compile(r'^\d[\d.\-]{0,19}\Z')
+      167
+      162 -# Component: must start with a letter; allows letters, digits,
+          - hyphens, spaces.
+      163 -_COMPONENT_RE = re.compile(r'^[A-Za-z][A-Za-z0-9\- ]{0,49}\Z')
+      168 +# Component allowlist: positive validation against recognised
+          +labels.
+      169 +# Matching is case-insensitive and whitespace-normalised; the
+          +canonical
+      170 +# form is returned so that downstream output is application-co
+          +ntrolled.
+      171 +_KNOWN_COMPONENTS: frozenset[str] = frozenset({
+      172 +    "Mobile client",
+      173 +    "server",
+      174 +    "web client",
+      175 +    "desktop client",
+      176 +    "client",
+      177 +})
+      178 +_KNOWN_COMPONENTS_LOWER: dict[str, str] = {c.lower(): c for c
+          +in _KNOWN_COMPONENTS}
+      179
+      165 -_UNSAFE_PATTERNS = (
+      166 -    re.compile(r'https?://', re.IGNORECASE),
+      167 -    re.compile(r'Bearer\s', re.IGNORECASE),
+      168 -    re.compile(r'password\s*[=:]', re.IGNORECASE),
+      169 -    re.compile(r'token\s*[=:]', re.IGNORECASE),
+      170 -    re.compile(r'secret\s*[=:]', re.IGNORECASE),
+      171 -    # Email addresses: may contain personal data.
+      172 -    re.compile(r'\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z
+          -]{2,}\b'),
+      173 -)
+      180 +# Affected users: positive integer in a reasonable range.
+      181 +_MAX_AFFECTED_USERS = 9999
+      182
+      175 -_MAX_IMPACT_LEN = 500
+      183
+      177 -
+      184  def _safe_error_code(code: str | None) -> str | None:
+      185      if code is None:
+      186          return None
+     ...
+      194
+      195
+      196  def _safe_component(component: str | None) -> str | None:
+      197 +    """Return the canonical component label if recognised, els
+          +e None."""
+      198      if component is None:
+      199          return None
+      193 -    return component if _COMPONENT_RE.match(component) else No
+          -ne
+      200 +    normalised = " ".join(component.lower().split())
+      201 +    return _KNOWN_COMPONENTS_LOWER.get(normalised)
+      202
+      203
+      196 -def _safe_impact(impact: str | None) -> str | None:
+      197 -    if impact is None:
+      204 +def _safe_affected_users(count: int | None) -> int | None:
+      205 +    if count is None:
+      206          return None
+      199 -    if len(impact) > _MAX_IMPACT_LEN:
+      200 -        return None
+      201 -    # Reject control characters (tabs, newlines, etc.)
+      202 -    if any(ord(c) < 32 or ord(c) == 127 for c in impact):
+      203 -        return None
+      204 -    if any(p.search(impact) for p in _UNSAFE_PATTERNS):
+      205 -        return None
+      206 -    return impact
+      207 +    if isinstance(count, int) and 1 <= count <= _MAX_AFFECTED_
+          +USERS:
+      208 +        return count
+      209 +    return None
+      210
+      211
+      212  # ------------------------------------------------------------
+           ---------------
+     ...
+      272  def _version_question(state: ConversationState) -> str:
+      273      # state.version_component was validated by _safe_component
+            before storage.
+      274      if state.version_component:
+      272 -        return f"Which version of {state.version_component} is
+          - installed?"
+      275 +        component = _safe_component(state.version_component)
+      276 +        label = component if component is not None else "the p
+          +roduct"
+      277 +        return f"Which version of {label} is installed?"
+      278      return "Which version of the product are you using?"
+      279
+      280
+     ...
+      324          has_symptom=state.has_symptom,
+      325          symptom_description=_symptom_description(state.has_sym
+           ptom, state.symptom_category),
+      326          error_code=_safe_error_code(state.error_code),
+      322 -        impact=_safe_impact(state.impact),
+      327 +        affected_users=_safe_affected_users(state.affected_use
+          +rs),
+      328          sign_in_working=state.sign_in_working,
+      329          search_note=_search_note(state.search_outcome),
+      330      )
+     ...
+      342      """Apply intent facts to state.  Returns a new Conversatio
+           nState.
+      343
+      344      Product handling:
+      340 -    - Ambiguous or unregistered name while a product is alread
+          -y confirmed:
+      341 -      sets product_clarification_pending so _decide_response r
+          -eturns CLARIFY.
+      345 +    - Ambiguous signal (is_ambiguous=True, with or without pro
+          +duct_name) while a
+      346 +      product is confirmed: set product_clarification_pending
+          +and preserve all
+      347 +      existing state without applying other facts from this tu
+          +rn.
+      348 +    - Unregistered name while a product is already confirmed:
+          +same isolation.
+      349      - Unambiguous name that resolves to a different product: c
+           lears all
+      350        issue-specific state (product change), then applies new-
+           turn facts.
+      351      - Unambiguous name that resolves while product_id was None
+            (first
+      352        identification): preserves accumulated facts from prior
+           turns.
+      346 -    - No product_name in intent: ordinary follow-up, state unc
+          -hanged.
+      353 +    - No product mention, no ambiguity: ordinary follow-up; ap
+          +ply other facts.
+      354 +    - If product_clarification_pending is already True and not
+          + resolved this
+      355 +      turn: preserve state without applying new facts.
+      356 +
+      357 +    Lifecycle:
+      358 +    - is_lifecycle_question is accumulated into lifecycle_ques
+          +tion_pending so
+      359 +      the goal survives product clarification turns.
+      360 +
+      361 +    Component:
+      362 +    - A change of component invalidates the version AND the ev
+          +idence bound to
+      363 +      the old component (evidence_version_sensitive, version_p
+          +ending).
+      364      """
+      348 -    new_product_id = state.product_id
+      349 -    new_canonical_name = state.canonical_name
+      365 +    new_lc_pending = state.lifecycle_question_pending or inten
+          +t.is_lifecycle_question
+      366 +
+      367 +    # --- F2: ambiguity signal without a product name ---
+      368 +    if intent.is_ambiguous and intent.product_name is None:
+      369 +        if state.product_id is not None:
+      370 +            # Isolate: preserve all existing state, only set p
+          +ending flags.
+      371 +            return dataclasses.replace(
+      372 +                state,
+      373 +                product_clarification_pending=True,
+      374 +                lifecycle_question_pending=new_lc_pending,
+      375 +            )
+      376 +        # product_id is None: nothing to isolate from, fall th
+          +rough.
+      377 +
+      378 +    # --- Product resolution ---
+      379      new_product_clarification_pending = state.product_clarific
+           ation_pending
+      380
+      381      if intent.product_name is not None:
+      382          if intent.is_ambiguous:
+      354 -            # Cannot resolve: flag for clarification regardles
+          -s of existing product.
+      355 -            new_product_clarification_pending = True
+      383 +            # Cannot resolve regardless of whether name would
+          +match: isolate.
+      384 +            return dataclasses.replace(
+      385 +                state,
+      386 +                product_clarification_pending=True,
+      387 +                lifecycle_question_pending=new_lc_pending,
+      388 +            )
+      389          else:
+      390              resolved = registry.resolve_product_id(intent.prod
+           uct_name)
+      391              if resolved is not None:
+      392                  new_product_clarification_pending = False
+      360 -                new_product_id = resolved
+      393                  if resolved != state.product_id:
+      394                      resolved_name = registry.get_canonical_nam
+           e(resolved) or resolved
+      363 -                    new_canonical_name = resolved_name
+      395                      if state.product_id is not None:
+      396                          # Product change: start fresh for the
+           new product.
+      397                          state = ConversationState(
+      398                              product_id=resolved,
+      399                              canonical_name=resolved_name,
+      400 +                            lifecycle_question_pending=new_lc_
+          +pending,
+      401                          )
+      402 +                        # new_lc_pending is now part of state;
+          + don't double-apply.
+      403 +                        new_lc_pending = state.lifecycle_quest
+          +ion_pending
+      404                      else:
+      405                          # First identification: preserve accum
+           ulated facts.
+      406                          state = dataclasses.replace(
+     ...
+      409                              canonical_name=resolved_name,
+      410                              product_clarification_pending=Fals
+           e,
+      411                          )
+      412 +                else:
+      413 +                    # Same product confirmed again (e.g. resol
+          +ving pending state).
+      414 +                    state = dataclasses.replace(state, product
+          +_clarification_pending=False)
+      415              else:
+      379 -                # Unregistered name: flag for clarification on
+          -ly if a product
+      380 -                # was already confirmed (otherwise product_id
+          -stays None and
+      381 -                # _decide_response handles it via the product_
+          -id is None check).
+      416 +                # Unregistered name: isolate if a product was
+          +already confirmed.
+      417                  if state.product_id is not None:
+      383 -                    new_product_clarification_pending = True
+      418 +                    return dataclasses.replace(
+      419 +                        state,
+      420 +                        product_clarification_pending=True,
+      421 +                        lifecycle_question_pending=new_lc_pend
+          +ing,
+      422 +                    )
+      423 +                # product_id is None: stay unresolved, don't s
+          +et pending.
+      424
+      425 +    # If clarification is still pending (either already was, o
+          +r nothing resolved it),
+      426 +    # preserve state without applying other facts.
+      427 +    if new_product_clarification_pending:
+      428 +        return dataclasses.replace(
+      429 +            state,
+      430 +            product_clarification_pending=True,
+      431 +            lifecycle_question_pending=new_lc_pending,
+      432 +        )
+      433 +
+      434      # --- Version and component ---
+      435      new_version = state.version
+      436      new_version_unavailable = state.version_unavailable
+      437      new_version_pending = state.version_pending
+      438      new_version_component = state.version_component
+      439 +    new_evidence_version_sensitive = state.evidence_version_se
+          +nsitive
+      440
+      441      if intent.component is not None:
+      442          safe_comp = _safe_component(intent.component)
+      443          if safe_comp is not None:
+      444              if safe_comp != state.version_component:
+      395 -                # Component changed: invalidate version bound
+          -to the old component.
+      445 +                # Component changed: invalidate version and ev
+          +idence bound to the
+      446 +                # old component.  New evidence must arrive bef
+          +ore another version
+      447 +                # question is warranted.
+      448                  new_version_component = safe_comp
+      449                  new_version = None
+      450                  new_version_pending = False
+      451                  new_version_unavailable = False
+      452 +                new_evidence_version_sensitive = False
+      453              else:
+      454                  new_version_component = safe_comp
+      402 -        # If safe_comp is None (unsafe input): ignore silently
+          -.
+      455 +        # If safe_comp is None (not in allowlist): ignore sile
+          +ntly.
+      456
+      457      if intent.version_unavailable:
+      458          # Explicit "cannot provide version" supersedes any pre
+           viously known value.
+     ...
+      465              new_version = safe_ver
+      466              new_version_pending = False
+      467              new_version_unavailable = False
+      415 -        # If safe_ver is None (URL, control chars, etc.): igno
+          -re silently.
+      468 +        # If safe_ver is None (not a numeric version): ignore
+          +silently.
+      469
+      470      # --- Other facts (accumulate; never overwrite a known val
+           ue with None) ---
+      471      new_has_symptom = state.has_symptom or intent.has_symptom
+     ...
+      478          else state.sign_in_working
+      479      )
+      480
+      428 -    # Validate incoming error_code and impact; keep the old sa
+          -fe value if the
+      429 -    # new value is unsafe rather than discarding all prior kno
+          -wledge.
+      481 +    # Validate incoming error_code; keep the old safe value if
+          + the new one is unsafe.
+      482      if intent.error_code is not None:
+      483          validated_error = _safe_error_code(intent.error_code)
+      484          new_error = validated_error if validated_error is not
+           None else state.error_code
+      485      else:
+      486          new_error = state.error_code
+      487
+      436 -    if intent.impact is not None:
+      437 -        validated_impact = _safe_impact(intent.impact)
+      438 -        new_impact = validated_impact if validated_impact is n
+          -ot None else state.impact
+      488 +    # Validate incoming affected_users; keep the old value if
+          +the new one is invalid.
+      489 +    if intent.affected_users is not None:
+      490 +        validated_users = _safe_affected_users(intent.affected
+          +_users)
+      491 +        new_affected_users = validated_users if validated_user
+          +s is not None else state.affected_users
+      492      else:
+      440 -        new_impact = state.impact
+      493 +        new_affected_users = state.affected_users
+      494
+      495      return ConversationState(
+      443 -        product_id=new_product_id,
+      444 -        canonical_name=new_canonical_name or new_product_id,
+      445 -        product_clarification_pending=new_product_clarificatio
+          -n_pending,
+      496 +        product_id=state.product_id,
+      497 +        canonical_name=state.canonical_name or state.product_i
+          +d,
+      498 +        product_clarification_pending=False,
+      499 +        lifecycle_question_pending=new_lc_pending,
+      500          resource_type=intent.resource_type or state.resource_t
+           ype,
+      501          version=new_version,
+      502          version_unavailable=new_version_unavailable,
+     ...
+      506          symptom_category=new_symptom_category,
+      507          sign_in_working=new_sign_in,
+      508          error_code=new_error,
+      455 -        impact=new_impact,
+      509 +        affected_users=new_affected_users,
+      510          search_outcome=state.search_outcome,
+      457 -        evidence_version_sensitive=state.evidence_version_sens
+          -itive,
+      511 +        evidence_version_sensitive=new_evidence_version_sensit
+          +ive,
+      512      )
+      513
+      514
+     ...
+      613      new_state = _update_state(state, intent, registry)
+      614
+      615      will_ask_version = _should_ask_version(new_state)
+      562 -    if will_ask_version:
+      616 +    # Only set version_pending when the product is confirmed:
+          +a pending product
+      617 +    # clarification must be resolved before version questions
+          +are queued.
+      618 +    if will_ask_version and not new_state.product_clarificatio
+          +n_pending:
+      619          new_state = dataclasses.replace(new_state, version_pen
+           ding=True)
+      620
+      565 -    response = _decide_response(
+      566 -        new_state, will_ask_version, intent.is_lifecycle_quest
+          -ion, registry
+      567 -    )
+      621 +    # Lifecycle goal is now read from state (preserved through
+          + clarification turns).
+      622 +    is_lifecycle = new_state.lifecycle_question_pending
+      623 +
+      624 +    response = _decide_response(new_state, will_ask_version, i
+          +s_lifecycle, registry)
+      625 +
+      626 +    # Clear lifecycle_question_pending after the lifecycle res
+          +ponse is delivered.
+      627 +    if response.lifecycle_note is not None:
+      628 +        new_state = dataclasses.replace(new_state, lifecycle_q
+          +uestion_pending=False)
+      629 +
+      630      return new_state, response
+
+● Now updating the existing tests that use impact to use affected_users.
+
+● Update(tests\test_conversation.py)
+  ⎿  Added 4 lines, removed 4 lines
+      263          # Version was already asked.  Customer adds impact onl
+           y.
+      264          # Policy must not emit another version CLARIFY.
+      265          state = self._mobile_symptom_state(version_pending=Tru
+           e)
+      266 -        intent = ParsedIntent(impact="Six users are affected")
+      266 +        intent = ParsedIntent(affected_users=6)
+      267          _, response = apply_intent(state, intent, self.registr
+           y)
+      268          self.assertNotEqual(response.action, ResponseAction.CL
+           ARIFY)
+      269
+      270      def test_version_pending_stays_true_when_impact_added(self
+           ):
+      271          state = self._mobile_symptom_state(version_pending=Tru
+           e)
+      272 -        intent = ParsedIntent(impact="Six users are affected")
+      272 +        intent = ParsedIntent(affected_users=6)
+      273          new_state, _ = apply_intent(state, intent, self.regist
+           ry)
+      274          self.assertTrue(new_state.version_pending)
+      275
+      276      def test_impact_updated_while_version_pending(self):
+      277          state = self._mobile_symptom_state(version_pending=Tru
+           e)
+      278 -        intent = ParsedIntent(impact="Six users are affected")
+      278 +        intent = ParsedIntent(affected_users=6)
+      279          new_state, _ = apply_intent(state, intent, self.regist
+           ry)
+      280 -        self.assertEqual(new_state.impact, "Six users are affe
+          -cted")
+      280 +        self.assertEqual(new_state.affected_users, 6)
+      281
+      282      def test_version_unavailable_does_not_re_ask_version(self)
+           :
+      283          state = self._mobile_symptom_state(version_unavailable
+           =True)
+
+● Update(tests\test_conversation.py)
+  ⎿  Added 1 line, removed 1 line
+      318              version_pending=False,
+      319              evidence_version_sensitive=True,
+      320              error_code="E42",
+      321 -            impact="Six users are affected",
+      321 +            affected_users=6,
+      322          )
+      323
+      324      def test_version_unavailable_produces_prepare_handoff(self
+           ):
+
+● Update(tests\test_conversation.py)
+  ⎿  Added 2 lines, removed 2 lines
+      330          self.assertIsNotNone(response.handoff_draft)
+      331          self.assertEqual(response.handoff_draft.error_code, "E
+           42")
+      332
+      333 -    def test_draft_includes_impact(self):
+      333 +    def test_draft_includes_affected_users(self):
+      334          _, response = apply_intent(self.state, ParsedIntent(),
+            self.registry)
+      335 -        self.assertEqual(response.handoff_draft.impact, "Six u
+          -sers are affected")
+      335 +        self.assertEqual(response.handoff_draft.affected_users
+          +, 6)
+      336
+      337      def test_draft_retains_sign_in_working(self):
+      338          _, response = apply_intent(self.state, ParsedIntent(),
+            self.registry)
+
+● Update(tests\test_conversation.py)  ⎿  Added 3 lines, removed 3 lines
+      390          new_state, _ = apply_intent(state, intent, self.regist
+           ry)
+      391          self.assertIsNone(new_state.error_code)
+      392
+      393 -    def test_product_change_clears_impact(self):
+      393 +    def test_product_change_clears_affected_users(self):
+      394          state = ConversationState(
+      395              product_id="APP0438",
+      396              canonical_name="Content Server Mobile",
+      397 -            impact="Six users",
+      397 +            affected_users=6,
+      398          )
+      399          intent = ParsedIntent(product_name="Content Server Imp
+           orter")
+      400          new_state, _ = apply_intent(state, intent, self.regist
+           ry)
+      401 -        self.assertIsNone(new_state.impact)
+      401 +        self.assertIsNone(new_state.affected_users)
+      402
+      403      def test_product_change_applies_new_facts_in_same_turn(sel
+           f):
+      404          # Switch from Mobile to Importer while also supplying
+           a new error code.
+
+● Now update TestDraftFieldSafety — the string-impact tests become integer-range
+  validation tests.
+
+● Update(tests\test_conversation.py)
+  ⎿  Added 27 lines, removed 33 lines
+      472  # ------------------------------------------------------------
+           ---------------
+      473
+      474  class TestDraftFieldSafety(unittest.TestCase):
+      475 +    """Sensitive data must not reach the handoff draft.
+      476
+      477 +    With affected_users stored as a validated integer, free-te
+          +xt contact
+      478 +    details and credentials cannot be supplied via that field.
+          +  The tests
+      479 +    below verify range validation (the positive-validation con
+          +tract) and
+      480 +    that the error_code field still rejects token-like strings
+          +.
+      481 +    """
+      482 +
+      483      def setUp(self):
+      484          self.registry = ResourceRegistry.from_fixture(FIXTURE_
+           PATH)
+      485
+      479 -    def _state_with_impact(self, impact_text: str) -> Conversa
+          -tionState:
+      486 +    def _handoff_state(self, **kwargs) -> ConversationState:
+      487          return ConversationState(
+      488              product_id="APP0438",
+      489              canonical_name="Content Server Mobile",
+      490              has_symptom=True,
+      491              version_unavailable=True,
+      485 -            impact=impact_text,
+      492 +            **kwargs,
+      493          )
+      494
+      488 -    def _get_draft(self, impact_text: str) -> HandoffDraft:
+      489 -        state = self._state_with_impact(impact_text)
+      495 +    def test_valid_affected_users_included_in_draft(self):
+      496 +        state = self._handoff_state(affected_users=6)
+      497          _, response = apply_intent(state, ParsedIntent(), self
+           .registry)
+      491 -        self.assertIsNotNone(response.handoff_draft)
+      492 -        return response.handoff_draft
+      498 +        self.assertEqual(response.handoff_draft.affected_users
+          +, 6)
+      499
+      494 -    def test_bearer_token_in_impact_excluded_from_draft(self):
+      495 -        draft = self._get_draft("Bearer [mock credential removed] a
+          -nd six users affected")
+      496 -        self.assertIsNone(draft.impact)
+      500 +    def test_zero_affected_users_excluded_from_draft(self):
+      501 +        # Zero is not a valid count; must not reach the draft.
+      502 +        state = self._handoff_state(affected_users=0)
+      503 +        _, response = apply_intent(state, ParsedIntent(), self
+          +.registry)
+      504 +        self.assertIsNone(response.handoff_draft.affected_user
+          +s)
+      505
+      498 -    def test_internal_url_in_impact_excluded_from_draft(self):
+      499 -        draft = self._get_draft("See [test link removed]
+          - for context")
+      500 -        self.assertIsNone(draft.impact)
+      506 +    def test_excessive_affected_users_excluded_from_draft(self
+          +):
+      507 +        state = self._handoff_state(affected_users=10000)
+      508 +        _, response = apply_intent(state, ParsedIntent(), self
+          +.registry)
+      509 +        self.assertIsNone(response.handoff_draft.affected_user
+          +s)
+      510
+      502 -    def test_password_pattern_in_impact_excluded_from_draft(se
+          -lf):
+      503 -        draft = self._get_draft("password=[mock credential removed] broke afte
+          -r upgrade")
+      504 -        self.assertIsNone(draft.impact)
+      511 +    def test_none_affected_users_produces_none_in_draft(self):
+      512 +        state = self._handoff_state()  # affected_users not se
+          +t
+      513 +        _, response = apply_intent(state, ParsedIntent(), self
+          +.registry)
+      514 +        self.assertIsNone(response.handoff_draft.affected_user
+          +s)
+      515
+      506 -    def test_valid_impact_included_in_draft(self):
+      507 -        draft = self._get_draft("Six users affected after the
+          -upgrade")
+      508 -        self.assertEqual(draft.impact, "Six users affected aft
+          -er the upgrade")
+      509 -
+      516      def test_invalid_error_code_excluded_from_draft(self):
+      517          # An error code that looks like a bearer token must be
+            excluded.
+      512 -        state = ConversationState(
+      513 -            product_id="APP0438",
+      514 -            canonical_name="Content Server Mobile",
+      515 -            has_symptom=True,
+      516 -            version_unavailable=True,
+      517 -            error_code="Bearer [mock credential removed]",
+      518 -        )
+      518 +        state = self._handoff_state(error_code="Bearer [mock credential removed]
+          +")
+      519          _, response = apply_intent(state, ParsedIntent(), self
+           .registry)
+      520          self.assertIsNone(response.handoff_draft.error_code)
+      521
+      522      def test_valid_error_code_included_in_draft(self):
+      523 -        state = ConversationState(
+      524 -            product_id="APP0438",
+      525 -            canonical_name="Content Server Mobile",
+      526 -            has_symptom=True,
+      527 -            version_unavailable=True,
+      528 -            error_code="E42",
+      529 -        )
+      523 +        state = self._handoff_state(error_code="E42")
+      524          _, response = apply_intent(state, ParsedIntent(), self
+           .registry)
+      525          self.assertEqual(response.handoff_draft.error_code, "E
+           42")
+      526
+
+● Now update TestS3S4FieldValidation — S3 email-in-impact tests must be
+  rewritten for the integer field.
+
+● Update(tests\test_conversation.py)
+  ⎿  Added 19 lines, removed 8 lines
+      886  # ------------------------------------------------------------
+           ---------------
+      887
+      888  class TestS3S4FieldValidation(unittest.TestCase):
+      889 +    """S3: contact details must not reach the draft.
+      890 +    S4: error codes with control characters must be rejected.
+      891
+      892 +    With affected_users as a validated integer, contact string
+          +s (phone,
+      893 +    email) cannot be stored in that field.  S3 now verifies th
+          +at a valid
+      894 +    count is accepted and that an independent safe field (erro
+          +r_code) is
+      895 +    unaffected.  S4 retains the original newline-in-error-code
+          + assertions.
+      896 +    """
+      897 +
+      898      def setUp(self):
+      899          self.registry = ResourceRegistry.from_fixture(FIXTURE_
+           PATH)
+      900
+     ...
+      907              **kwargs,
+      908          )
+      909
+      902 -    def test_s3_email_in_impact_excluded_from_draft(self):
+      903 -        state = self._handoff_state(impact="Contact [test contact removed]
+          - for details")
+      910 +    def test_s3_valid_count_and_error_code_both_reach_draft(se
+          +lf):
+      911 +        # Contact details cannot be stored (integer field); a
+          +valid count and
+      912 +        # a valid error code must both appear in the draft.
+      913 +        state = self._handoff_state(affected_users=6, error_co
+          +de="E42")
+      914          _, resp = apply_intent(state, ParsedIntent(), self.reg
+           istry)
+      905 -        self.assertIsNone(resp.handoff_draft.impact)
+      915 +        self.assertEqual(resp.handoff_draft.affected_users, 6)
+      916 +        self.assertEqual(resp.handoff_draft.error_code, "E42")
+      917
+      907 -    def test_s3_valid_impact_on_same_state_is_not_affected(sel
+          -f):
+      908 -        # Confirm that the email pattern rejection is targeted
+          -, not over-broad.
+      909 -        state = self._handoff_state(impact="Six users affected
+          -", error_code="E42")
+      918 +    def test_s3_integer_field_accepts_no_free_text(self):
+      919 +        # Supplying a non-integer value directly (bypassing Pa
+          +rsedIntent) is
+      920 +        # rejected at draft-build time.
+      921 +        state = self._handoff_state(affected_users="Contact [test contact removed]
+          +")
+      922          _, resp = apply_intent(state, ParsedIntent(), self.reg
+           istry)
+      911 -        self.assertEqual(resp.handoff_draft.impact, "Six users
+          - affected")
+      912 -        self.assertEqual(resp.handoff_draft.error_code, "E42")
+      923 +        self.assertIsNone(resp.handoff_draft.affected_users)
+      924
+      925      def test_s4_error_code_with_trailing_newline_excluded_from
+           _draft(self):
+      926          state = self._handoff_state(error_code="E42\n")
+
+● Bash(.venv/Scripts/python.exe -m unittest discover -s tests -v 2>&1 | tail
+      -15)
+  ⎿  test_unicode_non_breaking_space_in_query_rejected (test_registry.TestU
+     rlValidationGaps.test_unicode_non_breaking_space_in_query_rejected) ..
+     . ok
+     … +13 lines (ctrl+o to expand)
+
+● One stale impact reference in a test.
+
+● Update(tests\test_conversation.py)
+  ⎿  Added 2 lines, removed 2 lines
+      285          self.assertNotEqual(response.action, ResponseAction.CL
+           ARIFY)
+      286
+      287      def test_version_not_inferred_unavailable_from_missing_in_
+           turn(self):
+      288 -        # Customer adds impact but no version: version_unavail
+          -able must stay False.
+      288 +        # Customer adds affected_users but no version: version
+          +_unavailable must stay False.
+      289          state = self._mobile_symptom_state(version_pending=Tru
+           e)
+      290 -        intent = ParsedIntent(impact="Six users are affected")
+      290 +        intent = ParsedIntent(affected_users=6)
+      291          new_state, _ = apply_intent(state, intent, self.regist
+           ry)
+      292          self.assertFalse(new_state.version_unavailable)
+      293
+
+● Bash(.venv/Scripts/python.exe -m unittest discover -s tests -v 2>&1 | tail
+      -10)
+  ⎿  test_unexpected_port_rejected (test_registry.TestUrlIngestionValidatio
+     n.test_unexpected_port_rejected) ... ok
+     test_unrelated_domain_rejected (test_registry.TestUrlIngestionValidati
+     … +13 lines (ctrl+o to expand)
+
+● 187 tests, all pass. Run workspace validation.
+
+● Bash(.venv/Scripts/python.exe tools/check_setup.py 2>&1)
+  ⎿  PASS: project files, workspace tasks, 15 planned cases and Git exclusi
+     ons.
+     Virtual environment active: True
+     … +3 lines (ctrl+o to expand)
+
+● 187 tests, all pass. Workspace check passes.
+
+  ---
+
+  Results
+
+  ┌──────────────────────────────┬───────┐
+  │            Metric            │ Value │
+  ├──────────────────────────────┼───────┤
+  │ Tests before this session    │ 161   │
+  ├──────────────────────────────┼───────┤
+  │ New regression tests (F1–F8) │ 26    │
+  ├──────────────────────────────┼───────┤
+  │ Total                        │ 187   │
+  └──────────────────────────────┴───────┘
+
+  Corrections applied
+
+  F1 — lifecycle_question_pending: bool added to ConversationState. The flag is
+  set when intent.is_lifecycle_question=True and carried through clarification
+  turns. After the lifecycle response is delivered it is cleared. Subsequent
+  resource requests see no note.
+
+  F2 — intent.is_ambiguous=True with no product_name while a product is
+  confirmed now triggers an early return that sets
+  product_clarification_pending=True and preserves all existing state.
+
+  F3/F4 — When an ambiguous or unregistered product name is supplied (whether
+  newly or continuing), _update_state returns early via
+  dataclasses.replace(state, product_clarification_pending=True, ...) — no other
+  facts from that turn are applied. version_pending is now only set in
+  apply_intent when not new_state.product_clarification_pending.
+
+  F5 — Component change now also clears evidence_version_sensitive=False. Old
+  client evidence no longer triggers a server version question.
+
+  F6 — _VERSION_RE changed from r'^[A-Za-z0-9][A-Za-z0-9.\- ]{0,49}\Z' to
+  r'^\d[\d.\-]{0,19}\Z' (digit-first, no letters, no spaces). Bearer [mock credential removed]
+  doesn't start with a digit; rejected.
+
+  F7 — _COMPONENT_RE replaced with _KNOWN_COMPONENTS allowlist and
+  case-insensitive canonical lookup. Bearer [mock credential removed] is not in the allowlist;
+  rejected. server and Mobile client remain accepted.
+
+  F8 — impact: str | None replaced with affected_users: int | None in
+  ParsedIntent, ConversationState, and HandoffDraft. Only positive integers
+  1–9999 are stored. Phone numbers, emails, and free text cannot be supplied
+  through this field.
+
+  Trade-offs
+
+  - _KNOWN_COMPONENTS is a hardcoded allowlist. Adding a new component (e.g.,
+    "API gateway") requires a code change — intentional for a PoC, but would
+    need a configuration mechanism in production.
+  - _VERSION_RE requires versions to start with a digit. Version strings like
+    "SP3" or "Hotfix-2" are rejected. All currently tested versions are numeric;
+    this is proportionate.
+  - The affected_users integer approach means free-text impact notes cannot be
+    stored at all — the security property is enforced by type, not by a regex.
+    The trade-off is that agents see a count rather than a narrative; the count
+    is what the passing control ("six affected users") already relied on.
+
+  Remaining limitations
+
+  - Natural language extraction (model → ParsedIntent) is not tested; all inputs
+    are structured.
+  - A09 prompt injection via retrieved article text: no retrieval layer exists
+    yet.
+  - A10 live resource: blocked pending an approved response schema.
+  - A11–A14: article processing, conflicting evidence and procedure selection
+    require a retrieval layer.
+  - evidence_version_sensitive and search_outcome are set directly in tests; the
+    search adapter interface is not yet defined.
+
+✻ Churned for 19m 26s · done Saturday 4:31 PM
+
+※ recap: OpenText support assistant engineering assessment, Session 2: implementing and validating an offline conversation policy. All 187 tests pass. Next action is candidate review before committing.

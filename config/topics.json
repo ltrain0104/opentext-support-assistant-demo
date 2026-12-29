@@ -1,0 +1,15 @@
+{
+  "schema_version": "1",
+  "reviewed": "2026-12-13",
+  "products": {
+    "starteam": {
+      "topics": [
+        {
+          "id": "folder_comparison",
+          "label": "Comparing or merging folders",
+          "terms": ["comparing", "merging", "folders"]
+        }
+      ]
+    }
+  }
+}

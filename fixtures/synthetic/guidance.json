@@ -1,0 +1,114 @@
+{
+  "schema_version": "1",
+  "evidence": "synthetic",
+  "notice": "Synthetic test guidance.  Not OpenText procedures, versions or capabilities.",
+  "entries": [
+    {
+      "id": "syn_mobile_open_16_2",
+      "product_id": "APP0438",
+      "topic_id": "opening_documents",
+      "title": "Synthetic article: opening documents in 16.2",
+      "url": "https://kb.synthetic.example/APP0438/syn-mobile-open-16-2",
+      "document_type": "knowledge",
+      "source": "Synthetic knowledge base",
+      "reviewed": null,
+      "applicability": {
+        "scope": "versions",
+        "component": "Mobile client",
+        "versions": [
+          "16.2"
+        ]
+      },
+      "steps": [
+        "Synthetic step 1 for version 16.2.  Placeholder text, not an OpenText procedure.",
+        "Synthetic step 2 for version 16.2.  Placeholder text, not an OpenText procedure."
+      ],
+      "notes": [],
+      "supersedes": []
+    },
+    {
+      "id": "syn_mobile_open_16_3",
+      "product_id": "APP0438",
+      "topic_id": "opening_documents",
+      "title": "Synthetic article: opening documents in 16.3",
+      "url": "https://kb.synthetic.example/APP0438/syn-mobile-open-16-3",
+      "document_type": "knowledge",
+      "source": "Synthetic knowledge base",
+      "reviewed": null,
+      "applicability": {
+        "scope": "versions",
+        "component": "Mobile client",
+        "versions": [
+          "16.3"
+        ]
+      },
+      "steps": [
+        "Synthetic step 1 for version 16.3.  Placeholder text, not an OpenText procedure.",
+        "Synthetic step 2 for version 16.3.  Placeholder text, not an OpenText procedure."
+      ],
+      "notes": [],
+      "supersedes": []
+    },
+    {
+      "id": "syn_mobile_open_16_4",
+      "product_id": "APP0438",
+      "topic_id": "opening_documents",
+      "title": "Synthetic article: opening documents in 16.4",
+      "url": "https://kb.synthetic.example/APP0438/syn-mobile-open-16-4",
+      "document_type": "knowledge",
+      "source": "Synthetic knowledge base",
+      "reviewed": null,
+      "applicability": {
+        "scope": "versions",
+        "component": "Mobile client",
+        "versions": [
+          "16.4"
+        ]
+      },
+      "steps": [
+        "Synthetic step 1 for version 16.4.  Placeholder text, not an OpenText procedure.",
+        "Synthetic step 2 for version 16.4.  Placeholder text, not an OpenText procedure."
+      ],
+      "notes": [],
+      "supersedes": []
+    },
+    {
+      "id": "syn_mobile_sync_a",
+      "product_id": "APP0438",
+      "topic_id": "offline_sync",
+      "title": "Synthetic article A: offline content",
+      "url": "https://kb.synthetic.example/APP0438/syn-mobile-sync-a",
+      "document_type": "knowledge",
+      "source": "Synthetic knowledge base",
+      "reviewed": null,
+      "applicability": {
+        "scope": "version_independent",
+        "basis": "Synthetic fixture declared version-independent to test conflicts."
+      },
+      "steps": [
+        "Synthetic step from article A.  Placeholder text, not an OpenText procedure."
+      ],
+      "notes": [],
+      "supersedes": []
+    },
+    {
+      "id": "syn_mobile_sync_b",
+      "product_id": "APP0438",
+      "topic_id": "offline_sync",
+      "title": "Synthetic article B: offline content",
+      "url": "https://kb.synthetic.example/APP0438/syn-mobile-sync-b",
+      "document_type": "knowledge",
+      "source": "Synthetic knowledge base",
+      "reviewed": null,
+      "applicability": {
+        "scope": "version_independent",
+        "basis": "Synthetic fixture declared version-independent to test conflicts."
+      },
+      "steps": [
+        "Synthetic step from article B, which disagrees with article A.  Placeholder text."
+      ],
+      "notes": [],
+      "supersedes": []
+    }
+  ]
+}

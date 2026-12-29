@@ -1,0 +1,105 @@
+# Offline unit test CI
+#
+# Runs on every pull request targeting main and every push to main.
+# Tests Python 3.12, 3.13 and 3.14 on Ubuntu using the project virtual
+# environment.  The "test" job installs nothing and runs the standard-library
+# suite.  The "app" job installs requirements.txt and runs every test,
+# including the web interface and the mocked Anthropic adapter.  No live
+# model calls, credentials or deployment steps are used.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Least-privilege read-only repository access.  No write, package, or
+# deployment permissions are granted.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: "Python ${{ matrix.python-version }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    # fail-fast: false ensures that a failure on one Python version does not
+    # cancel the remaining matrix jobs.
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Create virtual environment
+        run: python -m venv .venv
+
+      - name: Workspace validation
+        # Checks required files, workspace task labels, acceptance case order
+        # and Git exclusions using only the Python standard library.
+        run: .venv/bin/python tools/check_setup.py
+
+      - name: Run offline tests
+        # Uses the built-in unittest runner — no package installation required.
+        # Web and provider tests skip here because their packages are absent;
+        # the app job below runs them with the dependencies installed.
+        #
+        # Preserve failures through tee and require a positive test count
+        # even if a runner returns success for an empty suite.
+        run: |
+          set -o pipefail
+          .venv/bin/python -m unittest discover -s tests -v 2>&1 | tee /tmp/tests.txt
+          grep -qE '^Ran [1-9]' /tmp/tests.txt || { echo 'ERROR: No tests were discovered.'; exit 1; }
+
+  app:
+    # Installs the pinned web and SDK dependencies and runs the full suite,
+    # including HTTP interface tests and Anthropic adapter tests.  Provider
+    # traffic is mocked at the HTTP transport: no credentials, no live calls.
+    name: "App dependencies · Python ${{ matrix.python-version }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+
+    env:
+      # Fail instead of skipping if a required package is missing.
+      REQUIRE_APP_DEPENDENCIES: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Create virtual environment and install pinned dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --disable-pip-version-check -r requirements.txt
+
+      - name: Run full suite with application dependencies
+        run: |
+          set -o pipefail
+          .venv/bin/python -m unittest discover -s tests -v 2>&1 | tee /tmp/tests.txt
+          grep -qE '^Ran [1-9]' /tmp/tests.txt || { echo 'ERROR: No tests were discovered.'; exit 1; }
+          if grep -qE 'skipped' /tmp/tests.txt; then echo 'ERROR: Tests were skipped.'; exit 1; fi

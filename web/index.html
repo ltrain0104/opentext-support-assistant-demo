@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support Assistant · Local demonstration</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">SA</div>
+      <div>
+        <h1>Support Assistant</h1>
+        <p class="brand-sub">OpenText products · local architecture demonstration</p>
+      </div>
+    </div>
+    <div class="topbar-status" aria-label="System status">
+      <span class="pill" id="pill-model"><span class="dot"></span><span class="pill-k">Model</span><span class="pill-v" id="pill-model-v">…</span></span>
+      <span class="pill" id="pill-search"><span class="dot"></span><span class="pill-k">KB search</span><span class="pill-v" id="pill-search-v">…</span></span>
+      <button type="button" class="btn btn-primary" id="new-conversation">New conversation</button>
+    </div>
+  </header>
+
+  <div class="banner banner-live" id="live-banner" hidden>
+    <strong>Live mode.</strong> <span id="data-notice">Anthropic interprets messages.</span> Use synthetic examples only.
+  </div>
+
+  <main class="layout">
+    <section class="conversation" aria-label="Conversation">
+      <div class="log" id="log" role="log" aria-live="polite" aria-relevant="additions">
+        <div class="empty" id="empty">
+          <h2>How can I help?</h2>
+          <p>Find OpenText documentation, software downloads and knowledge links, or describe a problem.
+             Support links come from a directory snapshot.  Public examples cite their own sources.</p>
+        </div>
+      </div>
+
+      <div id="portal-wait" class="portal-wait" hidden>
+        <span role="status">Sign in to My OpenText in Chrome. If the search doesn't resume when you reach the homepage, continue here.</span>
+        <button type="button" id="portal-continue" class="btn btn-primary">Continue search</button>
+      </div>
+      <form class="composer" id="composer" autocomplete="off">
+        <label for="message" class="visually-hidden">Message</label>
+        <textarea id="message" rows="2" placeholder="Type a message…  (Enter to send, Shift+Enter for a new line)"></textarea>
+        <div class="composer-side">
+          <span class="counter" id="counter">0</span>
+          <button type="submit" class="btn btn-primary" id="send">Send</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="side" aria-label="Details">
+      <section class="panel">
+        <h2 class="panel-title">System status</h2>
+        <dl class="status">
+          <div class="status-row">
+            <dt>Interpretation</dt>
+            <dd><span id="st-model-label">…</span><span class="muted small" id="st-model-id"></span></dd>
+          </div>
+          <div class="status-row">
+            <dt>Last request</dt>
+            <dd id="st-last" class="muted">No requests yet</dd>
+          </div>
+          <div class="status-row">
+            <dt>Knowledge search</dt>
+            <dd><span id="st-search-label">…</span><span class="muted small" id="st-search-note"></span></dd>
+          </div>
+          <div class="status-row">
+            <dt>Directory</dt>
+            <dd><span id="st-directory">…</span><a class="small" id="st-directory-link" target="_blank" rel="noopener noreferrer">Source directory ↗</a></dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="panel" id="portal-panel" hidden>
+        <h2 class="panel-title" id="portal-heading">My OpenText startup check</h2>
+        <p id="portal-result" class="small"></p>
+        <div id="portal-guide"></div>
+        <p class="muted small" id="portal-instructions">One search at startup. Chat cannot access your OpenText account or search it again.</p>
+        <button type="button" id="portal-disconnect" class="btn btn-small" hidden>Disconnect OpenText</button>
+        <button type="button" id="try-starteam" class="script-btn" hidden>Try a StarTeam folder comparison question</button>
+      </section>
+
+      <section class="panel" id="script-panel" hidden>
+        <h2 class="panel-title">Demo script <span class="tag">Offline</span></h2>
+        <p class="muted small">Select a scripted message to send it.  Start a new conversation for each topic.
+          Product links are real.  Customer incidents are fictional.</p>
+        <div id="script"></div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">Guardrails</h2>
+        <ul class="guardrails">
+          <li>Support destinations are checked against the product directory. Public examples use a separate list of OpenText sources.</li>
+          <li>Searches use the product and a short set of topic keywords. The query is shown with the results.</li>
+          <li>AI answers cite public passages. Reviewed procedures have their own label and version checks. Verify your release before applying changes.</li>
+          <li>Synthetic search results and synthetic guidance are labelled and are not OpenText data.</li>
+          <li>The server checks quotations and selects links. AI interpretations can still be wrong.</li>
+          <li>A failed interpretation leaves the conversation unchanged.</li>
+          <li>Support drafts stay in this browser.  There is no submit action.</li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+</body>
+</html>
