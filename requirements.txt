@@ -1,0 +1,11 @@
+# Local demonstration application.  Install into the project virtual
+# environment only:  .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+#
+# The core registry, policy, extraction and service modules use only the
+# standard library.  These packages add the web layer and the opt-in live
+# Anthropic adapter.  Versions were installed and tested on 2026-12-12.
+fastapi==0.168.0
+uvicorn==0.56.0
+anthropic==2.20.0
+# Used by FastAPI's TestClient in tests/test_web.py.
+httpx==0.29.0

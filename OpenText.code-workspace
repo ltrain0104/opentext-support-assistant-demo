@@ -1,0 +1,214 @@
+{
+  "folders": [
+    {
+      "name": "OpenText Support Assistant",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "terminal.integrated.env.windows": {
+      "PATH": "${env:USERPROFILE}\\.local\\bin;${env:PATH}"
+    },
+    "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+    "python.testing.pytestEnabled": false,
+    "python.testing.unittestEnabled": true,
+    "python.testing.unittestArgs": [
+      "-v",
+      "-s",
+      "tests",
+      "-p",
+      "test_*.py"
+    ],
+    "files.exclude": {
+      "**/__pycache__": true
+    },
+    "files.insertFinalNewline": true,
+    "files.trimTrailingWhitespace": true
+  },
+  "extensions": {
+    "recommendations": [
+      "anthropic.claude-code",
+      "ms-python.python",
+      "ms-python.vscode-pylance"
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Check workspace",
+        "type": "process",
+        "command": "${workspaceFolder:OpenText Support Assistant}/.venv/bin/python",
+        "windows": {
+          "command": "${workspaceFolder:OpenText Support Assistant}\\.venv\\Scripts\\python.exe"
+        },
+        "args": [
+          "tools/check_setup.py"
+        ],
+        "problemMatcher": [],
+        "options": {
+          "cwd": "${workspaceFolder:OpenText Support Assistant}"
+        }
+      },
+      {
+        "label": "Start Claude Code",
+        "type": "process",
+        "command": "claude",
+        "windows": {
+          "command": "${env:USERPROFILE}\\.local\\bin\\claude.exe"
+        },
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "always",
+          "focus": true,
+          "panel": "dedicated"
+        },
+        "options": {
+          "cwd": "${workspaceFolder:OpenText Support Assistant}"
+        }
+      },
+      {
+        "label": "Install test dependencies",
+        "type": "process",
+        "command": "${workspaceFolder:OpenText Support Assistant}/.venv/bin/python",
+        "windows": {
+          "command": "${workspaceFolder:OpenText Support Assistant}\\.venv\\Scripts\\python.exe"
+        },
+        "args": [
+          "-m",
+          "pip",
+          "install",
+          "-r",
+          "requirements-dev.txt"
+        ],
+        "problemMatcher": [],
+        "options": {
+          "cwd": "${workspaceFolder:OpenText Support Assistant}"
+        }
+      },
+      {
+        "label": "Install app dependencies",
+        "type": "process",
+        "command": "${workspaceFolder:OpenText Support Assistant}/.venv/bin/python",
+        "windows": {
+          "command": "${workspaceFolder:OpenText Support Assistant}\\.venv\\Scripts\\python.exe"
+        },
+        "args": ["-m", "pip", "install", "-r", "requirements.txt"],
+        "problemMatcher": [],
+        "options": {
+          "cwd": "${workspaceFolder:OpenText Support Assistant}"
+        }
+      },
+      {
+        "label": "Start offline demo",
+        "type": "process",
+        "command": "${workspaceFolder:OpenText Support Assistant}/.venv/bin/python",
+        "windows": {
+          "command": "${workspaceFolder:OpenText Support Assistant}\\.venv\\Scripts\\python.exe"
+        },
+        "args": ["-m", "src.app", "--mode", "offline"],
+        "isBackground": true,
+        "problemMatcher": [],
+        "options": {
+          "cwd": "${workspaceFolder:OpenText Support Assistant}"
+        }
+      },
+      {
+        "label": "Start synthetic retrieval demo",
+        "type": "process",
+        "command": "${workspaceFolder:OpenText Support Assistant}/.venv/bin/python",
+        "windows": {
+          "command": "${workspaceFolder:OpenText Support Assistant}\\.venv\\Scripts\\python.exe"
+        },
+        "args": ["-m", "src.app", "--mode", "offline", "--search", "synthetic", "--port", "8003"],
+        "isBackground": true,
+        "problemMatcher": [],
+        "options": {
+          "cwd": "${workspaceFolder:OpenText Support Assistant}"
+        }
+      },
+      {
+        "label": "Check live StarTeam API once",
+        "type": "process",
+        "command": "${workspaceFolder:OpenText Support Assistant}/.venv/bin/python",
+        "windows": {
+          "command": "${workspaceFolder:OpenText Support Assistant}\\.venv\\Scripts\\python.exe"
+        },
+        "args": ["-m", "src.app", "--mode", "portal", "--search", "live", "--once"],
+        "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" },
+        "problemMatcher": [],
+        "options": { "cwd": "${workspaceFolder:OpenText Support Assistant}" }
+      },
+      {
+        "label": "Start live support chat",
+        "type": "process",
+        "command": "${workspaceFolder:OpenText Support Assistant}/.venv/bin/python",
+        "windows": {
+          "command": "${workspaceFolder:OpenText Support Assistant}\\.venv\\Scripts\\python.exe"
+        },
+        "args": ["-m", "src.app", "--mode", "live", "--search", "live", "--prompt-key", "--port", "8004"],
+        "isBackground": true,
+        "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" },
+        "problemMatcher": [],
+        "options": { "cwd": "${workspaceFolder:OpenText Support Assistant}" }
+      },
+      {
+        "label": "Start live chat with OpenText check",
+        "type": "process",
+        "command": "${workspaceFolder:OpenText Support Assistant}/.venv/bin/python",
+        "windows": {
+          "command": "${workspaceFolder:OpenText Support Assistant}\\.venv\\Scripts\\python.exe"
+        },
+        "args": ["-m", "src.app", "--mode", "live", "--check-portal", "--prompt-key", "--port", "8002"],
+        "isBackground": true,
+        "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" },
+        "problemMatcher": [],
+        "options": {
+          "cwd": "${workspaceFolder:OpenText Support Assistant}"
+        }
+      },
+      {
+        "label": "Run offline tests",
+        "type": "process",
+        "command": "${workspaceFolder:OpenText Support Assistant}/.venv/bin/python",
+        "windows": {
+          "command": "${workspaceFolder:OpenText Support Assistant}\\.venv\\Scripts\\python.exe"
+        },
+        "args": [
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-v"
+        ],
+        "problemMatcher": [],
+        "group": {
+          "kind": "test",
+          "isDefault": true
+        },
+        "options": {
+          "cwd": "${workspaceFolder:OpenText Support Assistant}"
+        }
+      },
+      {
+        "label": "Run pytest",
+        "type": "process",
+        "command": "${workspaceFolder:OpenText Support Assistant}/.venv/bin/python",
+        "windows": {
+          "command": "${workspaceFolder:OpenText Support Assistant}\\.venv\\Scripts\\python.exe"
+        },
+        "args": [
+          "-m",
+          "pytest",
+          "-q",
+          "tests"
+        ],
+        "problemMatcher": [],
+        "options": {
+          "cwd": "${workspaceFolder:OpenText Support Assistant}"
+        }
+      }
+    ]
+  }
+}

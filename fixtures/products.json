@@ -1,0 +1,75 @@
+{
+  "schema_version": "1",
+  "observed": "2026-12-13",
+  "source": "https://my.opentext.com/support/products/",
+  "products": [
+    {
+      "product_id": "APP0004",
+      "source_page": "https://my.opentext.com/support/products/APP0004",
+      "canonical_name": "Content Server",
+      "resources": {
+        "downloads": {
+          "url": "https://support.opentext.com/csm?id=product_download&sys_id=d94056cc1bf6891061a7a8e22a4bcb58"
+        },
+        "knowledge": {
+          "url": "https://support.opentext.com/csm?id=ot_kb_search_results&kb_category=f3a10f1a87ca591028eafe28cebb3566&spa=1&u_application=d94056cc1bf6891061a7a8e22a4bcb58"
+        },
+        "documentation": {
+          "url": "https://support.opentext.com/csm?id=ot_kb_search_results&kb_category=9065f2c11b96c9109b6987b7624bcbcc&spa=1&u_application=d94056cc1bf6891061a7a8e22a4bcb58"
+        },
+        "support_portal": {
+          "url": "https://support.opentext.com/csm"
+        }
+      }
+    },
+    {
+      "product_id": "APP0438",
+      "source_page": "https://my.opentext.com/support/products/APP0438",
+      "canonical_name": "Content Server Mobile",
+      "resources": {
+        "downloads": {
+          "url": "https://support.opentext.com/csm?id=product_download&sys_id=008052801b3a891061a7a8e22a4bcbd1"
+        },
+        "knowledge": {
+          "url": "https://support.opentext.com/csm?id=ot_kb_search_results&kb_category=f3a10f1a87ca591028eafe28cebb3566&spa=1&u_application=008052801b3a891061a7a8e22a4bcbd1"
+        },
+        "documentation": {
+          "url": "https://support.opentext.com/csm?id=ot_kb_search_results&kb_category=9065f2c11b96c9109b6987b7624bcbcc&spa=1&u_application=008052801b3a891061a7a8e22a4bcbd1",
+          "access_note": "sign-in required"
+        },
+        "support_portal": {
+          "url": "https://support.opentext.com/csm"
+        }
+      }
+    },
+    {
+      "product_id": "APP0437",
+      "source_page": "https://my.opentext.com/support/products/APP0437",
+      "canonical_name": "Content Server Importer",
+      "resources": {
+        "downloads": {
+          "url": "https://support.opentext.com/csm?id=product_download&sys_id=11909e801b3a891061a7a8e22a4bcb82"
+        },
+        "knowledge": {
+          "url": "https://support.opentext.com/csm?id=ot_kb_search_results&kb_category=f3a10f1a87ca591028eafe28cebb3566&spa=1&u_application=11909e801b3a891061a7a8e22a4bcb82"
+        },
+        "documentation": {
+          "url": "https://support.opentext.com/csm?id=ot_kb_search_results&kb_category=9065f2c11b96c9109b6987b7624bcbcc&spa=1&u_application=11909e801b3a891061a7a8e22a4bcb82"
+        },
+        "support_portal": {
+          "url": "https://support.opentext.com/csm"
+        }
+      }
+    },
+    {
+      "product_id": "starteam",
+      "source_page": "https://my.opentext.com/support/products/starteam",
+      "canonical_name": "StarTeam",
+      "resources": {
+        "documentation": {
+          "url": "https://admhelp.microfocus.com/starteam/en/17.3/online_help/Content/Resources/_TopNav/_MainHelp_Home.htm#"
+        }
+      }
+    }
+  ]
+}

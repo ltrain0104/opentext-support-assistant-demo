@@ -1,0 +1,2 @@
+# Optional runner for the offline unittest suite.
+pytest>=9,<10

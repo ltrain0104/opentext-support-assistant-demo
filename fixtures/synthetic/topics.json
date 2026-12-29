@@ -1,0 +1,39 @@
+{
+  "schema_version": "1",
+  "reviewed": "synthetic fixture, not reviewed",
+  "products": {
+    "starteam": {
+      "topics": [
+        {
+          "id": "checking_in",
+          "label": "Checking in files",
+          "terms": [
+            "checking",
+            "files"
+          ]
+        }
+      ]
+    },
+    "APP0438": {
+      "topics": [
+        {
+          "id": "opening_documents",
+          "label": "Opening documents after an upgrade",
+          "terms": [
+            "opening",
+            "documents",
+            "upgrade"
+          ]
+        },
+        {
+          "id": "offline_sync",
+          "label": "Synchronising offline content",
+          "terms": [
+            "offline",
+            "synchronising"
+          ]
+        }
+      ]
+    }
+  }
+}

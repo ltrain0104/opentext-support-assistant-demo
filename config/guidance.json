@@ -1,0 +1,50 @@
+{
+  "schema_version": "1",
+  "evidence": "reviewed",
+  "entries": [
+    {
+      "id": "starteam_folder_comparison",
+      "product_id": "starteam",
+      "topic_id": "folder_comparison",
+      "title": "Comparing or merging folders",
+      "url": "https://admhelp.microfocus.com/starteam/en/17.3-26.4/online_help/Content/FC-Merge/Folder_Comparison.htm",
+      "document_type": "documentation",
+      "source": "StarTeam help",
+      "reviewed": "2026-12-13",
+      "applicability": {
+        "scope": "versions", "versions": ["17.3", "26.4"], "component": null
+      },
+      "steps": [
+        "Open the standalone File Compare/Merge tool from the Windows Start menu.",
+        "Choose File > New Folder Comparison. Auto Commit starts on. Switch it off on the toolbar before making any edits.",
+        "Use Open New Comparison in the left pane to select the first folder. Select the second folder in the right pane.",
+        "By default the comparison starts automatically. Follow the colored lines to see differences. Double-click a changed file to inspect it side by side."
+      ],
+      "notes": [
+        "To compare only, leave both folders unchanged. You do not need to merge or save anything."
+      ],
+      "supersedes": []
+    },
+    {
+      "id": "starteam_folder_comparison_173",
+      "product_id": "starteam",
+      "topic_id": "folder_comparison",
+      "title": "Comparing or merging folders",
+      "url": "https://admhelp.microfocus.com/starteam/en/17.3/online_help/Content/FC-Merge/Folder_Comparison.htm",
+      "document_type": "documentation",
+      "source": "StarTeam help",
+      "reviewed": "2026-12-13",
+      "applicability": {"scope": "versions", "versions": ["17.3", "26.4"], "component": null},
+      "steps": [
+        "Open the standalone File Compare/Merge tool from the Windows Start menu.",
+        "Choose File > New Folder Comparison. Auto Commit starts on. Switch it off on the toolbar before making any edits.",
+        "Use Open New Comparison in the left pane to select the first folder. Select the second folder in the right pane.",
+        "By default the comparison starts automatically. Follow the colored lines to see differences. Double-click a changed file to inspect it side by side."
+      ],
+      "notes": [
+        "To compare only, leave both folders unchanged. You do not need to merge or save anything."
+      ],
+      "supersedes": []
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+# Interactive startup check and live StarTeam search using installed Google Chrome.
+-r requirements.txt
+playwright==1.66.0
